@@ -1,0 +1,85 @@
+{
+    "non_repeatable_pools": [],
+    "rules": [
+        {
+            "name": "士气等级最大",
+            "keywords": ["士气等级最大"],
+            "pool": 0,
+            "rank": 0,
+            "single_use": true
+        },
+        {
+            "name": "士气等级+10",
+            "keywords": ["士气等级+10"],
+            "pool": 0,
+            "rank": 0,
+            "single_use": true
+        },
+        {
+            "name": "全部有色结晶掉落率提升",
+            "keywords": ["全部", "有色结晶"],
+            "pool": 0,
+            "rank": 1
+        },
+        {
+            "name": "有色结晶掉落率特大提升",
+            "keywords": ["有色结晶", "掉落率", "特大"],
+            "pool": 0,
+            "rank": 2
+        },
+        {
+            "name": "有色结晶掉落率大幅提升",
+            "keywords": ["有色结晶", "掉落率", "大幅"],
+            "pool": 0,
+            "rank": 3
+        },
+        {
+            "name": "有色结晶掉落率提升",
+            "keywords": ["有色结晶", "掉落率"],
+            "pool": 0,
+            "rank": 4
+        },
+        {
+            "name": "连击数提升 2次 (储备打Boss)",
+            "keywords": ["连击数", "2次"],
+            "pool": 5,
+            "rank": 0
+        },
+        {
+            "name": "连击数提升 1次 (储备打Boss)",
+            "keywords": ["连击数", "1次"],
+            "pool": 5,
+            "rank": 1
+        },
+        {
+            "name": "连击数提升 (储备打Boss)",
+            "keywords": ["连击数"],
+            "pool": 5,
+            "rank": 2
+        },
+        {
+            "name": "敌方雷属性抗性下降 200% (储备打Boss)",
+            "keywords": ["雷属性抗性", "200%"],
+            "pool": 5,
+            "rank": 10
+        },
+        {
+            "name": "敌方雷属性抗性下降 100% (储备打Boss)",
+            "keywords": ["雷属性抗性", "100%"],
+            "pool": 5,
+            "rank": 11
+        },
+        {
+            "name": "敌方雷属性抗性下降 (储备打Boss)",
+            "keywords": ["雷属性抗性"],
+            "pool": 5,
+            "rank": 12
+        },
+        {
+            "name": "敌方全元素属性抗性下降 (储备打Boss)",
+            "keywords": ["全元素"],
+            "pool": 5,
+            "rank": 11
+        }
+    ]
+}

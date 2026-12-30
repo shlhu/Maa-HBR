@@ -1,0 +1,65 @@
+{
+    "name": "boss_default",
+    "fallback": "auto_full",
+    "notes": "Frontline order: slot 1 = Tezuka (鬼神化), slot 2 = Sharo, slot 3 = Nanami",
+    "turns": [
+        {
+            "od_before": 3,
+            "actions": [
+                { "slot": 1, "persona_swap": true, "skill": 1 },
+                { "slot": 2, "skill": 1 },
+                { "slot": 3, "skill": 1 }
+            ]
+        },
+        {
+            "actions": [
+                { "slot": 1, "skill": 1 }
+            ]
+        },
+        {
+            "actions": [
+                { "slot": 1, "skill": 1 }
+            ]
+        },
+        {
+            "actions": []
+        },
+        {
+            "actions": [
+                { "slot": 1, "persona_swap": true, "skill": 1 },
+                { "slot": 2, "skill": 1 },
+                { "slot": 3, "skill": 2 }
+            ]
+        },
+        {
+            "actions": [
+                { "slot": 1, "skill": 1 }
+            ]
+        },
+        {
+            "actions": [
+                { "slot": 1, "skill": 1 }
+            ]
+        },
+        {
+            "actions": []
+        },
+        {
+            "actions": [
+                { "slot": 1, "persona_swap": true, "skill": 1 },
+                { "slot": 2, "skill": 1 },
+                { "slot": 3, "skill": 2 }
+            ]
+        },
+        {
+            "actions": [
+                { "slot": 1, "skill": 1 }
+            ]
+        },
+        {
+            "actions": [
+                { "slot": 1, "skill": 2 }
+            ]
+        }
+    ]
+}

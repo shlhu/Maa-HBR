@@ -1,0 +1,370 @@
+{
+    "SpiralEntry": {
+        "action": "Custom",
+        "custom_action": "SpiralResetState",
+        "custom_action_param": {
+            "start_floor": 51,
+            "exit_policy": "hp_20",
+            "stop_policy": "none",
+            "rest_choice_index": 0,
+            "fork_choice_index": 0
+        },
+        "next": [
+            "SpiralOpenTraining",
+            "SelectStageType",
+            "SelectDungeonType",
+            "SpiralSelectFloor",
+            "HasSelectedUnit",
+            "UnitList",
+            "SpiralLoop"
+        ]
+    },
+    "SpiralOpenTraining": {
+        "recognition": "OCR",
+        "roi": [
+            830,
+            640,
+            150,
+            50
+        ],
+        "expected": "养成",
+        "action": "Click",
+        "post_wait_freezes": 500,
+        "next": [
+            "SelectStageType"
+        ]
+    },
+    "SpiralSelectFloor": {
+        "recognition": "OCR",
+        "expected": "51F",
+        "action": "Click",
+        "target_offset": [
+            0,
+            -90,
+            0,
+            0
+        ],
+        "post_wait_freezes": 500,
+        "next": [
+            "StartFight",
+            "SpiralSelectFloor"
+        ]
+    },
+    "SpiralLoop": {
+        "timeout": 3600000,
+        "next": [
+            "SpiralBattleReady",
+            "SpiralCardScreen",
+            "SpiralReplaceCard",
+            "SpiralRestStop",
+            "SpiralFork",
+            "[JumpBack]SpiralCrystalSettlement",
+            "SpiralMapAutoOff",
+            "[JumpBack]SpiralClickContinue",
+            "[JumpBack]SpiralBattleEnd",
+            "[JumpBack]OK",
+            "[JumpBack]SkipStory"
+        ]
+    },
+    "SpiralClickContinue": {
+        "recognition": "OCR",
+        "roi": [
+            480,
+            400,
+            320,
+            300
+        ],
+        "expected": "点击画面继续",
+        "action": "Click",
+        "post_delay": 400
+    },
+    "SpiralBattleReady": {
+        "recognition": "OCR",
+        "roi": [
+            1115,
+            530,
+            155,
+            155
+        ],
+        "expected": "开始行动",
+        "action": "Custom",
+        "custom_action": "SpiralBattleAction",
+        "next": [
+            "[JumpBack]Auto",
+            "SpiralWaitBattleEnd"
+        ]
+    },
+    "SpiralWaitBattleEnd": {
+        "timeout": 300000,
+        "next": [
+            "SpiralBattleEnd",
+            "SpiralLoop",
+            "[JumpBack]SpiralTapEmpty"
+        ]
+    },
+    "SpiralBattleEnd": {
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            217,
+            112
+        ],
+        "expected": "奖励",
+        "action": "Custom",
+        "custom_action": "SpiralBattleFinishedAction",
+        "next": [
+            "SpiralWaitMapAfterBattle",
+            "SpiralLoop"
+        ]
+    },
+    "SpiralWaitMapAfterBattle": {
+        "timeout": 15000,
+        "next": [
+            "SpiralMapCheckHP",
+            "SpiralMapAutoOff",
+            "SpiralCardScreen",
+            "[JumpBack]SpiralCrystalSettlement",
+            "[JumpBack]SpiralClickContinue",
+            "[JumpBack]SpiralTapEmpty"
+        ]
+    },
+    "SpiralTapEmpty": {
+        "action": "Click",
+        "target": [
+            460,
+            165,
+            20,
+            20
+        ],
+        "post_delay": 400
+    },
+    "SpiralCardScreen": {
+        "recognition": "OCR",
+        "roi": [
+            1090,
+            40,
+            170,
+            70
+        ],
+        "expected": "弃置",
+        "pre_wait_freezes": 600,
+        "action": "Custom",
+        "custom_action": "SpiralCardAction",
+        "post_wait_freezes": 500,
+        "next": [
+            "SpiralLoop"
+        ]
+    },
+    "SpiralReplaceCard": {
+        "recognition": "OCR",
+        "roi": [
+            300,
+            120,
+            680,
+            60
+        ],
+        "expected": "请选择要弃置的卡片",
+        "pre_wait_freezes": 400,
+        "action": "Custom",
+        "custom_action": "SpiralReplaceCardAction",
+        "post_wait_freezes": 500,
+        "next": [
+            "SpiralLoop"
+        ]
+    },
+    "SpiralCardOCR": {
+        "recognition": "OCR",
+        "expected": ""
+    },
+    "SpiralRestStop": {
+        "recognition": "OCR",
+        "roi": [
+            520,
+            35,
+            250,
+            65
+        ],
+        "expected": "休息目标地点",
+        "action": "Custom",
+        "custom_action": "SpiralRestAction",
+        "post_wait_freezes": 500,
+        "focus": {
+            "Node.Action.Starting": "到达休息点，正在激活背包Boss卡并检查士气..."
+        },
+        "next": [
+            "SpiralLoop"
+        ]
+    },
+    "SpiralFork": {
+        "recognition": "OCR",
+        "roi": [
+            520,
+            40,
+            160,
+            60
+        ],
+        "expected": "岔路",
+        "action": "Custom",
+        "custom_action": "SpiralForkAction",
+        "post_wait_freezes": 500,
+        "next": [
+            "SpiralLoop"
+        ]
+    },
+    "SpiralCrystalSettlement": {
+        "recognition": "OCR",
+        "roi": [
+            500,
+            60,
+            280,
+            60
+        ],
+        "expected": "有色结晶持有情况",
+        "action": "Click",
+        "target": [
+            1068,
+            82,
+            20,
+            20
+        ],
+        "post_wait_freezes": 500
+    },
+    "SpiralMapCheckHP": {
+        "recognition": "OCR",
+        "roi": [
+            35,
+            35,
+            80,
+            40
+        ],
+        "expected": "能量",
+        "pre_wait_freezes": 500,
+        "action": "Custom",
+        "custom_action": "SpiralMapCheckHPAction",
+        "next": [
+            "SpiralLoop"
+        ]
+    },
+    "SpiralMapAutoOff": {
+        "recognition": "OCR",
+        "roi": [
+            400,
+            30,
+            130,
+            55
+        ],
+        "expected": "AUTO OFF",
+        "replace": [
+            "AUTOOFF",
+            "AUTO OFF"
+        ],
+        "action": "Custom",
+        "custom_action": "SpiralMapAutoOffAction",
+        "post_wait_freezes": 300,
+        "next": [
+            "SpiralLoop"
+        ]
+    },
+    "SpiralMapSelectNormal": {
+        "recognition": "OCR",
+        "roi": [
+            540,
+            30,
+            115,
+            55
+        ],
+        "expected": "NORMAL",
+        "action": "Click",
+        "post_wait_freezes": 300,
+        "next": [
+            "SpiralLoop"
+        ]
+    },
+    "SpiralExitRun": {
+        "next": [
+            "SpiralOpenRetreatMenu",
+            "[JumpBack]SpiralCardScreen",
+            "[JumpBack]SpiralReplaceCard",
+            "[JumpBack]SpiralCrystalSettlement",
+            "[JumpBack]SpiralClickContinue"
+        ]
+    },
+    "SpiralOpenRetreatMenu": {
+        "recognition": "OCR",
+        "roi": [
+            45,
+            635,
+            95,
+            50
+        ],
+        "expected": "菜单",
+        "action": "Click",
+        "target": [
+            80,
+            635,
+            20,
+            20
+        ],
+        "post_delay": 3000,
+        "next": [
+            "SpiralWaitRetreatMenu"
+        ]
+    },
+    "SpiralWaitRetreatMenu": {
+        "timeout": 45000,
+        "next": [
+            "SpiralClickRetreat"
+        ]
+    },
+    "SpiralClickRetreat": {
+        "recognition": "OCR",
+        "roi": [
+            180,
+            100,
+            180,
+            60
+        ],
+        "expected": "撤退",
+        "action": "Click",
+        "post_wait_freezes": 500,
+        "next": [
+            "SpiralRetreatComplete",
+            "[JumpBack]SpiralRetreatScoreContinue",
+            "[JumpBack]OK",
+            "[JumpBack]GiveUp"
+        ]
+    },
+    "SpiralRetreatScoreContinue": {
+        "recognition": "OCR",
+        "roi": [
+            780,
+            105,
+            280,
+            75
+        ],
+        "expected": "讨伐分数明细",
+        "action": "Click",
+        "target": [
+            630,
+            350,
+            20,
+            20
+        ],
+        "post_delay": 1500
+    },
+    "SpiralRetreatComplete": {
+        "recognition": "OCR",
+        "roi": [
+            90,
+            20,
+            200,
+            60
+        ],
+        "expected": "梦幻螺旋",
+        "action": "DoNothing"
+    },
+    "SpiralStop": {
+        "action": "StopTask"
+    }
+}

@@ -450,3 +450,5 @@ tools/ImageCropper/**/*.png
 .nicegui
 **/config/
 debug
+
+hbr-visionary-spiral-auto/

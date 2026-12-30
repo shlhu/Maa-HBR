@@ -30,6 +30,12 @@
             ]
         }
     ],
+    "agent": {
+        "child_exec": "python",
+        "child_args": [
+            "{PROJECT_DIR}/agent/main.py"
+        ]
+    },
     "task": [
         {
             "name": "启动游戏",
@@ -276,6 +282,39 @@
             "name": "时之修炼场",
             "entry": "EnterTimeTrainingArena",
             "default_check": true
+        },
+        {
+            "name": "梦幻螺旋",
+            "entry": "SpiralEntry",
+            "option": [
+                "螺旋起始层数",
+                "消耗体力/入场券",
+                "消耗数量",
+                "选择队伍",
+                "螺旋退出时机",
+                "螺旋停止节点"
+            ],
+            "pipeline_override": {
+                "SelectStageType": {
+                    "expected": "废域",
+                    "next": "DungeonClickToFirstPage"
+                },
+                "SelectDungeonType": {
+                    "expected": "梦幻螺旋",
+                    "next": [
+                        "SpiralSelectFloor",
+                        "[JumpBack]SwipeLeft"
+                    ]
+                },
+                "Sally": {
+                    "post_delay": 3000,
+                    "next": [
+                        "SpiralLoop"
+                    ]
+                }
+            },
+            "default_check": false,
+            "description": "自动刷取梦幻螺旋（默认能量空后撤退，可选血量低于20%撤退）。Boss自动战斗开发中：Boss前停止后请手动击杀，再重新点击开始即可自动完成后续流程并撤退。"
         },
         {
             "name": "剧情迷宫挂机",
@@ -1447,6 +1486,103 @@
                 },
                 {
                     "name": "No"
+                }
+            ]
+        },
+        "螺旋起始层数": {
+            "type": "select",
+            "cases": [
+                {
+                    "name": "51F",
+                    "pipeline_override": {
+                        "SpiralSelectFloor": {
+                            "expected": "51F"
+                        }
+                    }
+                },
+                {
+                    "name": "46F",
+                    "pipeline_override": {
+                        "SpiralSelectFloor": {
+                            "expected": "46F"
+                        }
+                    }
+                },
+                {
+                    "name": "41F",
+                    "pipeline_override": {
+                        "SpiralSelectFloor": {
+                            "expected": "41F"
+                        }
+                    }
+                },
+                {
+                    "name": "36F",
+                    "pipeline_override": {
+                        "SpiralSelectFloor": {
+                            "expected": "36F"
+                        }
+                    }
+                },
+                {
+                    "name": "31F",
+                    "pipeline_override": {
+                        "SpiralSelectFloor": {
+                            "expected": "31F"
+                        }
+                    }
+                }
+            ]
+        },
+        "螺旋退出时机": {
+            "type": "select",
+            "default_case": "能量空后立即退出",
+            "cases": [
+                {
+                    "name": "能量空后立即退出",
+                    "pipeline_override": {
+                        "SpiralEntry": {
+                            "custom_action_param": {
+                                "exit_policy": "on_empty"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "血量低于20%退出",
+                    "pipeline_override": {
+                        "SpiralEntry": {
+                            "custom_action_param": {
+                                "exit_policy": "hp_20"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "螺旋停止节点": {
+            "type": "select",
+            "default_case": "Boss前停止",
+            "cases": [
+                {
+                    "name": "Boss前停止",
+                    "pipeline_override": {
+                        "SpiralRestStop": {
+                            "next": [
+                                "SpiralStop"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "不停止（继续自动）",
+                    "pipeline_override": {
+                        "SpiralRestStop": {
+                            "next": [
+                                "SpiralLoop"
+                            ]
+                        }
+                    }
                 }
             ]
         }
