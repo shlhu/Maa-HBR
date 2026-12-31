@@ -37,10 +37,11 @@ class SpiralState:
     mob_battle_count: int = 0
     boss_count: int = 1
     next_battle_is_boss: bool = False
-    boss_swap_pending: bool = False
+    in_battle: bool = False
     hp_check_pending: bool = False
     morale_acquired: bool = False
     energy_empty: bool = False
+    exit_requested: bool = False
     post_empty_battles: int = 0
     active_cards: List[Optional[CardRef]] = field(
         default_factory=lambda: [None] * MAX_CARD_SLOTS
@@ -63,10 +64,11 @@ class SpiralState:
         self.mob_battle_count = 0
         self.boss_count = 1
         self.next_battle_is_boss = False
-        self.boss_swap_pending = False
+        self.in_battle = False
         self.hp_check_pending = False
         self.morale_acquired = False
         self.energy_empty = False
+        self.exit_requested = False
         self.post_empty_battles = 0
         self.active_cards = [None] * MAX_CARD_SLOTS
         self.storage_cards = [None] * MAX_CARD_SLOTS
@@ -132,6 +134,7 @@ class SpiralState:
             self.config.exit_policy in thresholds
             and hp_percent <= thresholds[self.config.exit_policy]
         ):
+            self.exit_requested = True
             self.energy_empty = True
             self.post_empty_battles = DEFAULT_POST_EMPTY_BATTLES
 
@@ -151,10 +154,20 @@ class SpiralState:
             self.mob_battle_count += 1
             if self.energy_empty:
                 self.post_empty_battles += 1
+        self.in_battle = False
         self.hp_check_pending = True
 
+    def finish_battle_if_pending(self) -> bool:
+        """Idempotent battle-end latch: records completion exactly once even if 奖励 is missed."""
+        if not self.in_battle:
+            return False
+        self.record_battle_finished()
+        return True
+
     def should_exit_run(self) -> bool:
-        return self.energy_empty and self.post_empty_battles >= DEFAULT_POST_EMPTY_BATTLES
+        return self.exit_requested or (
+            self.energy_empty and self.post_empty_battles >= DEFAULT_POST_EMPTY_BATTLES
+        )
 
     def current_preset_name(self) -> str:
         if self.next_battle_is_boss:

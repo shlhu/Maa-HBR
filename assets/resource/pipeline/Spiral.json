@@ -4,10 +4,10 @@
         "custom_action": "SpiralResetState",
         "custom_action_param": {
             "start_floor": 51,
-            "exit_policy": "hp_20",
+            "exit_policy": "on_empty",
             "stop_policy": "none",
             "rest_choice_index": 0,
-            "fork_choice_index": 0
+            "fork_choice_index": 1
         },
         "next": [
             "SpiralOpenTraining",
@@ -53,7 +53,6 @@
     "SpiralLoop": {
         "timeout": 3600000,
         "next": [
-            "SpiralBattleReady",
             "SpiralCardScreen",
             "SpiralReplaceCard",
             "SpiralRestStop",
@@ -61,17 +60,40 @@
             "[JumpBack]SpiralCrystalSettlement",
             "SpiralMapAutoOff",
             "[JumpBack]SpiralClickContinue",
-            "[JumpBack]SpiralBattleEnd",
+            "SpiralBattleEnd",
+            "[JumpBack]SpiralRetreatScoreContinue",
+            "SpiralRunEnded",
+            "SpiralBattleReady",
+            "[JumpBack]SpiralBossKillAuto",
             "[JumpBack]OK",
-            "[JumpBack]SkipStory"
+            "[JumpBack]SkipStory",
+            "[JumpBack]SpiralRecoverBiliLogin",
+            "[JumpBack]SpiralRecoverTitle",
+            "[JumpBack]SpiralRecoverLauncher"
         ]
+    },
+    "SpiralBossKillAuto": {
+        "recognition": "OCR",
+        "roi": [
+            190,
+            20,
+            110,
+            45
+        ],
+        "expected": "AUTO ON",
+        "replace": [
+            "AUTOON",
+            "AUTO ON"
+        ],
+        "action": "Custom",
+        "custom_action": "SpiralBossKillAutoAction"
     },
     "SpiralClickContinue": {
         "recognition": "OCR",
         "roi": [
-            480,
+            420,
             400,
-            320,
+            780,
             300
         ],
         "expected": "点击画面继续",
@@ -98,7 +120,21 @@
         "timeout": 300000,
         "next": [
             "SpiralBattleEnd",
-            "SpiralLoop",
+            "[JumpBack]SpiralRetreatScoreContinue",
+            "SpiralRunEnded",
+            "SpiralCardScreen",
+            "SpiralReplaceCard",
+            "SpiralRestStop",
+            "SpiralFork",
+            "SpiralMapAutoOff",
+            "SpiralMapCheckHP",
+            "[JumpBack]SpiralCrystalSettlement",
+            "[JumpBack]SpiralClickContinue",
+            "[JumpBack]OK",
+            "[JumpBack]SkipStory",
+            "[JumpBack]SpiralRecoverBiliLogin",
+            "[JumpBack]SpiralRecoverTitle",
+            "[JumpBack]SpiralRecoverLauncher",
             "[JumpBack]SpiralTapEmpty"
         ]
     },
@@ -114,19 +150,8 @@
         "action": "Custom",
         "custom_action": "SpiralBattleFinishedAction",
         "next": [
-            "SpiralWaitMapAfterBattle",
-            "SpiralLoop"
-        ]
-    },
-    "SpiralWaitMapAfterBattle": {
-        "timeout": 15000,
-        "next": [
             "SpiralMapCheckHP",
-            "SpiralMapAutoOff",
-            "SpiralCardScreen",
-            "[JumpBack]SpiralCrystalSettlement",
-            "[JumpBack]SpiralClickContinue",
-            "[JumpBack]SpiralTapEmpty"
+            "SpiralLoop"
         ]
     },
     "SpiralTapEmpty": {
@@ -153,6 +178,7 @@
         "custom_action": "SpiralCardAction",
         "post_wait_freezes": 500,
         "next": [
+            "SpiralMapCheckHP",
             "SpiralLoop"
         ]
     },
@@ -170,12 +196,25 @@
         "custom_action": "SpiralReplaceCardAction",
         "post_wait_freezes": 500,
         "next": [
+            "SpiralMapCheckHP",
             "SpiralLoop"
         ]
     },
     "SpiralCardOCR": {
         "recognition": "OCR",
         "expected": ""
+    },
+    "SpiralMoraleReady": {
+        "action": "DoNothing",
+        "focus": {
+            "Node.Action.Succeeded": "士气状态：已就绪（本局已获得士气卡）"
+        }
+    },
+    "SpiralMoraleMissing": {
+        "action": "DoNothing",
+        "focus": {
+            "Node.Action.Succeeded": "士气状态：未获得士气卡"
+        }
     },
     "SpiralRestStop": {
         "recognition": "OCR",
@@ -185,13 +224,23 @@
             250,
             65
         ],
-        "expected": "休息目标地点",
+        "expected": [
+            "休息点",
+            "休息目标地点"
+        ],
         "action": "Custom",
         "custom_action": "SpiralRestAction",
         "post_wait_freezes": 500,
         "focus": {
             "Node.Action.Starting": "到达休息点，正在激活背包Boss卡并检查士气..."
         },
+        "next": [
+            "SpiralRestContinue"
+        ]
+    },
+    "SpiralRestContinue": {
+        "action": "Custom",
+        "custom_action": "SpiralRestContinueAction",
         "next": [
             "SpiralLoop"
         ]
@@ -209,6 +258,7 @@
         "custom_action": "SpiralForkAction",
         "post_wait_freezes": 500,
         "next": [
+            "SpiralMapCheckHP",
             "SpiralLoop"
         ]
     },
@@ -239,7 +289,6 @@
             40
         ],
         "expected": "能量",
-        "pre_wait_freezes": 500,
         "action": "Custom",
         "custom_action": "SpiralMapCheckHPAction",
         "next": [
@@ -266,7 +315,50 @@
             "SpiralLoop"
         ]
     },
-    "SpiralMapSelectNormal": {
+    "SpiralExitRun": {
+        "next": [
+            "SpiralRunEnded",
+            "[JumpBack]SpiralRetreatScoreContinue",
+            "SpiralCollapseAutoBar",
+            "SpiralPauseForExit",
+            "SpiralOpenRetreatMenu",
+            "[JumpBack]SpiralCardScreen",
+            "[JumpBack]SpiralReplaceCard",
+            "[JumpBack]SpiralCrystalSettlement",
+            "[JumpBack]SpiralClickContinue",
+            "[JumpBack]OK",
+            "[JumpBack]GiveUp",
+            "[JumpBack]SpiralRecoverBiliLogin",
+            "[JumpBack]SpiralRecoverTitle",
+            "[JumpBack]SpiralRecoverLauncher"
+        ]
+    },
+    "SpiralPauseForExit": {
+        "recognition": "OCR",
+        "roi": [
+            400,
+            30,
+            130,
+            55
+        ],
+        "expected": "AUTO ON",
+        "replace": [
+            "AUTOON",
+            "AUTO ON"
+        ],
+        "action": "Click",
+        "target": [
+            462,
+            56,
+            10,
+            10
+        ],
+        "post_delay": 800,
+        "next": [
+            "SpiralExitRun"
+        ]
+    },
+    "SpiralCollapseAutoBar": {
         "recognition": "OCR",
         "roi": [
             540,
@@ -274,20 +366,20 @@
             115,
             55
         ],
-        "expected": "NORMAL",
+        "expected": [
+            "NORMAL",
+            "FULL"
+        ],
         "action": "Click",
-        "post_wait_freezes": 300,
+        "target": [
+            465,
+            56,
+            10,
+            10
+        ],
+        "post_delay": 600,
         "next": [
-            "SpiralLoop"
-        ]
-    },
-    "SpiralExitRun": {
-        "next": [
-            "SpiralOpenRetreatMenu",
-            "[JumpBack]SpiralCardScreen",
-            "[JumpBack]SpiralReplaceCard",
-            "[JumpBack]SpiralCrystalSettlement",
-            "[JumpBack]SpiralClickContinue"
+            "SpiralExitRun"
         ]
     },
     "SpiralOpenRetreatMenu": {
@@ -299,14 +391,15 @@
             50
         ],
         "expected": "菜单",
+        "pre_wait_freezes": 500,
         "action": "Click",
         "target": [
-            80,
-            635,
+            82,
+            650,
             20,
             20
         ],
-        "post_delay": 3000,
+        "post_wait_freezes": 800,
         "next": [
             "SpiralWaitRetreatMenu"
         ]
@@ -314,22 +407,32 @@
     "SpiralWaitRetreatMenu": {
         "timeout": 45000,
         "next": [
-            "SpiralClickRetreat"
+            "SpiralClickRetreat",
+            "SpiralRunEnded",
+            "[JumpBack]SpiralRetreatScoreContinue",
+            "[JumpBack]SpiralCardScreen",
+            "[JumpBack]SpiralReplaceCard",
+            "[JumpBack]SpiralCrystalSettlement",
+            "[JumpBack]SpiralClickContinue",
+            "[JumpBack]SpiralRecoverBiliLogin",
+            "[JumpBack]SpiralRecoverTitle",
+            "[JumpBack]SpiralRecoverLauncher",
+            "SpiralOpenRetreatMenu"
         ]
     },
     "SpiralClickRetreat": {
         "recognition": "OCR",
         "roi": [
-            180,
-            100,
-            180,
-            60
+            150,
+            95,
+            220,
+            95
         ],
         "expected": "撤退",
         "action": "Click",
         "post_wait_freezes": 500,
         "next": [
-            "SpiralRetreatComplete",
+            "SpiralRunEnded",
             "[JumpBack]SpiralRetreatScoreContinue",
             "[JumpBack]OK",
             "[JumpBack]GiveUp"
@@ -353,7 +456,7 @@
         ],
         "post_delay": 1500
     },
-    "SpiralRetreatComplete": {
+    "SpiralRunEnded": {
         "recognition": "OCR",
         "roi": [
             90,
@@ -362,7 +465,56 @@
             60
         ],
         "expected": "梦幻螺旋",
-        "action": "DoNothing"
+        "action": "StopTask",
+        "focus": {
+            "Node.Action.Succeeded": "已返回梦幻螺旋选层界面，任务结束"
+        }
+    },
+    "SpiralRecoverBiliLogin": {
+        "recognition": "OCR",
+        "roi": [
+            560,
+            360,
+            160,
+            70
+        ],
+        "expected": "登录",
+        "action": "Click",
+        "post_delay": 4000,
+        "focus": {
+            "Node.Action.Starting": "检测到B站登录弹窗，正在自动登录..."
+        }
+    },
+    "SpiralRecoverTitle": {
+        "recognition": "OCR",
+        "roi": [
+            180,
+            480,
+            380,
+            140
+        ],
+        "expected": "点击开始",
+        "action": "Click",
+        "post_delay": 4000,
+        "focus": {
+            "Node.Action.Starting": "检测到标题界面，正在重新进入游戏..."
+        }
+    },
+    "SpiralRecoverLauncher": {
+        "recognition": "OCR",
+        "roi": [
+            900,
+            100,
+            380,
+            200
+        ],
+        "expected": "炽焰天穹",
+        "action": "StartApp",
+        "package": "com.bilibili.heaven",
+        "post_delay": 8000,
+        "focus": {
+            "Node.Action.Starting": "检测到游戏闪退，正在重启游戏..."
+        }
     },
     "SpiralStop": {
         "action": "StopTask"

@@ -292,7 +292,8 @@
                 "消耗数量",
                 "选择队伍",
                 "螺旋退出时机",
-                "螺旋停止节点"
+                "螺旋停止节点",
+                "Boss战斗模式"
             ],
             "pipeline_override": {
                 "SelectStageType": {
@@ -314,7 +315,7 @@
                 }
             },
             "default_check": false,
-            "description": "自动刷取梦幻螺旋（默认能量空后撤退，可选血量低于20%撤退）。Boss自动战斗开发中：Boss前停止后请手动击杀，再重新点击开始即可自动完成后续流程并撤退。"
+            "description": "自动刷取梦幻螺旋（默认能量空后撤退，可选血量低于20%撤退）。休息点会先暂停自动移动、激活储备Boss卡并提示士气状态。\nBoss战斗模式：\n- 自动（AUTO-FULL）：直接交由游戏内自动战斗。\n- 脚本轴（boss_default）：按 agent/spiral/presets/boss_default.json 执行（队序 1=手冢 2=莎洛 3=七海 4=惠 5=山胁 6=逢奈，含OD1/OD2与手冢变身）；击杀后自动继续，未击杀则停止以便手动接管。"
         },
         {
             "name": "剧情迷宫挂机",
@@ -1579,8 +1580,35 @@
                     "pipeline_override": {
                         "SpiralRestStop": {
                             "next": [
-                                "SpiralLoop"
+                                "SpiralRestContinue"
                             ]
+                        }
+                    }
+                }
+            ]
+        },
+        "Boss战斗模式": {
+            "type": "select",
+            "default_case": "自动（AUTO-FULL）",
+            "description": "控制Boss战执行方式：脚本轴使用 agent/spiral/presets/boss_default.json（1=手冢 2=莎洛 3=七海 4=惠 5=山胁 6=逢奈），未击杀时自动停止。",
+            "cases": [
+                {
+                    "name": "自动（AUTO-FULL）",
+                    "pipeline_override": {
+                        "SpiralBattleReady": {
+                            "custom_action_param": {
+                                "preset": "mob_default"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "脚本轴（boss_default）",
+                    "pipeline_override": {
+                        "SpiralBattleReady": {
+                            "custom_action_param": {
+                                "preset": ""
+                            }
                         }
                     }
                 }

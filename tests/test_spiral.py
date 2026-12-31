@@ -143,7 +143,7 @@ class TestBattleScript(unittest.TestCase):
         mob = load_preset("mob_default")
         boss = load_preset("boss_default")
         self.assertEqual(mob.fallback, "auto_full")
-        self.assertEqual(boss.fallback, "auto_full")
+        self.assertEqual(boss.fallback, "stop")
 
     def test_execute_turn_swaps_and_clicks(self):
         preset = parse_preset(
@@ -242,6 +242,65 @@ class TestCardMatcher(unittest.TestCase):
     def test_unknown_card_returns_none(self):
         cfg = load_card_config("cards_default")
         self.assertIsNone(match_card_text("完全未知的新卡片", cfg))
+
+
+class TestSpiralPipelineInvariants(unittest.TestCase):
+    def test_in_battle_latch_is_idempotent(self):
+        state = SpiralState()
+        state.in_battle = True
+        self.assertTrue(state.finish_battle_if_pending())
+        self.assertFalse(state.in_battle)
+        self.assertTrue(state.hp_check_pending)
+        self.assertEqual(state.mob_battle_count, 1)
+        # Calling again without re-entering battle must be a no-op.
+        self.assertFalse(state.finish_battle_if_pending())
+        self.assertEqual(state.mob_battle_count, 1)
+
+    def test_spiral_json_graph_invariants(self):
+        import json
+
+        spiral_path = Path(__file__).resolve().parent.parent / "assets" / "resource" / "pipeline" / "Spiral.json"
+        data = json.loads(spiral_path.read_text(encoding="utf-8"))
+        # External nodes reused from upstream Maa-HBR pipelines.
+        upstream = {
+            "SelectStageType",
+            "SelectDungeonType",
+            "StartFight",
+            "HasSelectedUnit",
+            "UnitList",
+            "OK",
+            "Auto",
+            "SkipStory",
+            "GiveUp",
+        }
+        for node_name, node in data.items():
+            for ref in node.get("next", []):
+                clean = ref.replace("[JumpBack]", "")
+                self.assertTrue(
+                    clean in data or clean in upstream,
+                    f"Dangling ref '{clean}' in {node_name}.next",
+                )
+
+        recovery = {
+            "[JumpBack]SpiralRecoverBiliLogin",
+            "[JumpBack]SpiralRecoverTitle",
+            "[JumpBack]SpiralRecoverLauncher",
+        }
+        for loop_node in ("SpiralLoop", "SpiralWaitBattleEnd", "SpiralExitRun", "SpiralWaitRetreatMenu"):
+            nxt = set(data[loop_node]["next"])
+            self.assertTrue(recovery.issubset(nxt), f"{loop_node} missing recovery nodes: {recovery - nxt}")
+
+        self.assertNotIn("[JumpBack]SpiralTapEmpty", data["SpiralLoop"]["next"])
+        self.assertNotIn("SpiralTapEmpty", data["SpiralLoop"]["next"])
+        self.assertIn("SpiralBattleEnd", data["SpiralLoop"]["next"])
+        self.assertNotIn("[JumpBack]SpiralBattleEnd", data["SpiralLoop"]["next"])
+        self.assertNotIn("pre_wait_freezes", data["SpiralMapCheckHP"])
+        exit_next = data["SpiralExitRun"]["next"]
+        self.assertLess(exit_next.index("SpiralCollapseAutoBar"), exit_next.index("SpiralOpenRetreatMenu"))
+        self.assertLess(exit_next.index("SpiralPauseForExit"), exit_next.index("SpiralOpenRetreatMenu"))
+        self.assertIn("SpiralBattleEnd", data["SpiralWaitBattleEnd"]["next"])
+        self.assertIn("SpiralRunEnded", data["SpiralWaitBattleEnd"]["next"])
+        self.assertIn("SpiralMapAutoOff", data["SpiralWaitBattleEnd"]["next"])
 
 
 if __name__ == "__main__":

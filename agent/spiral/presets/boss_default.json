@@ -1,64 +1,78 @@
 {
     "name": "boss_default",
-    "fallback": "auto_full",
-    "notes": "Frontline order: slot 1 = Tezuka (鬼神化), slot 2 = Sharo, slot 3 = Nanami",
+    "fallback": "stop",
+    "notes": "All executed on Turn 1 via extra turns (OD1 + Nanami s3 frontline extra turn + OD2 + Tezuka s1 self extra turns + Tezuka demon button down-turn after 3 actions). Steps 7-11 are Plan B if the boss survives Step 6 (Nanami s3/s1 + Yamawaki s1 target Tezuka + Aina normal + OD1 + Tezuka persona_swap s1/s1/s2). Initial party order: 1=Tezuka, 2=Sharo, 3=Nanami, 4=Megu, 5=Yamawaki, 6=Aina.",
     "turns": [
         {
-            "od_before": 3,
+            "od_before": 1,
             "actions": [
-                { "slot": 1, "persona_swap": true, "skill": 1 },
-                { "slot": 2, "skill": 1 },
-                { "slot": 3, "skill": 1 }
+                { "slot": 1, "unit": 4, "skill": 1 },
+                { "slot": 2, "unit": 2, "skill": 1 },
+                { "slot": 3, "unit": 3, "skill": 3 }
             ]
         },
         {
             "actions": [
-                { "slot": 1, "skill": 1 }
+                { "slot": 1, "unit": 4, "skill": 1 },
+                { "slot": 2, "unit": 2, "skill": 1 },
+                { "slot": 3, "unit": 3, "skill": 1 }
+            ]
+        },
+        {
+            "od_before": 2,
+            "actions": [
+                { "slot": 1, "unit": 6, "skill": 1 },
+                { "slot": 2, "unit": 3, "skill": 3 },
+                { "slot": 3, "unit": 1, "skill": 1 }
             ]
         },
         {
             "actions": [
-                { "slot": 1, "skill": 1 }
-            ]
-        },
-        {
-            "actions": []
-        },
-        {
-            "actions": [
-                { "slot": 1, "persona_swap": true, "skill": 1 },
-                { "slot": 2, "skill": 1 },
-                { "slot": 3, "skill": 2 }
+                { "slot": 1, "unit": 6, "skill": 1, "target": "right" },
+                { "slot": 2, "unit": 3, "skill": 2 },
+                { "slot": 3, "unit": 1, "skill": 1, "persona_swap": true }
             ]
         },
         {
             "actions": [
-                { "slot": 1, "skill": 1 }
+                { "slot": 3, "unit": 1, "skill": 1 }
             ]
         },
         {
             "actions": [
-                { "slot": 1, "skill": 1 }
-            ]
-        },
-        {
-            "actions": []
-        },
-        {
-            "actions": [
-                { "slot": 1, "persona_swap": true, "skill": 1 },
-                { "slot": 2, "skill": 1 },
-                { "slot": 3, "skill": 2 }
+                { "slot": 3, "unit": 1, "skill": 2 }
             ]
         },
         {
             "actions": [
-                { "slot": 1, "skill": 1 }
+                { "slot": 1, "unit": 3, "skill": 3 },
+                { "slot": 2, "unit": 5, "skill": 1, "target": 1 },
+                { "slot": 3, "unit": 6, "skill": 0 }
             ]
         },
         {
             "actions": [
-                { "slot": 1, "skill": 2 }
+                { "slot": 1, "unit": 3, "skill": 1 },
+                { "slot": 2, "unit": 5, "skill": 1, "target": 1 },
+                { "slot": 3, "unit": 6, "skill": 0 }
+            ]
+        },
+        {
+            "od_before": 1,
+            "actions": [
+                { "slot": 1, "unit": 5, "skill": 1, "target": 1 },
+                { "slot": 2, "unit": 6, "skill": 0 },
+                { "slot": 3, "unit": 1, "skill": 1, "persona_swap": true }
+            ]
+        },
+        {
+            "actions": [
+                { "slot": 3, "unit": 1, "skill": 1 }
+            ]
+        },
+        {
+            "actions": [
+                { "slot": 3, "unit": 1, "skill": 2 }
             ]
         }
     ]
